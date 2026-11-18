@@ -45,13 +45,11 @@ v1.1.20 起，只要安装目录可写，旧 PKG 的 root 所有应用也直接�
 ## 资产命名
 
 - 安装镜像：`USBKeyAssistant-<版本>-apple-silicon.dmg`
-- 兼容安装包：`USBKeyAssistant-<版本>-apple-silicon.pkg`（仅供旧客户端识别，新用户请下载镜像）
-- 增量补丁：`USBKeyAssistant-<版本>-patch-from-<基线版本>.tar.gz`
 - 均附带 `.sha256`
 
 GitHub 会改写中文附件名，因此发布脚本统一生成英文名；本地产物保留中文名称。tag 为 `v<版本>`。更新源由 `app/Info.plist` 的 `GitHubUpdateRepository` 配置，无需在客户端内保存 GitHub token。
 
-PKG 何时可以停发：仍在运行 1.1.18 及更早版本的客户端只会查找 `-apple-silicon.pkg` 资产。等这些机器都升级到带镜像支持的版本后，用 `BUILD_PKG=0 make package` 构建、发布时不带 PKG。
+GitHub 已移除 PKG，今后发布的版本不再提供 PKG 或增量补丁；1.1.18 及更早版本只识别 PKG，无法从应用内自动升级，需要下载 DMG 并将新版拖入“应用程序”。
 
 ## 增量补丁
 
@@ -69,11 +67,11 @@ PKG 何时可以停发：仍在运行 1.1.18 及更早版本的客户端只会�
 ## 发布下一版本
 
 1. 修改 `app/Info.plist` 的 `CFBundleShortVersionString`。构建脚本默认从此处读取版本。
-2. 运行 `make test` 和 `make package`。默认同时产出 DMG 与 PKG，`BUILD_PKG=0` 只产出 DMG，`SKIP_PACKAGE=1` 只构建应用。
+2. 运行 `make test` 和 `make package`。默认只产出 DMG，`BUILD_PKG=1` 可在本地额外构建 PKG，`SKIP_PACKAGE=1` 只构建应用。
 3. 编写面向用户的更新说明文件。
 4. 运行 `sh scripts/publish_release.sh /绝对路径/更新说明.md`。
 
-发布脚本先校验镜像校验和，再自动挑选 `dist/` 中版本最高的旧产物（优先 `.dmg`）作为补丁基线（可用 `PATCH_FROM=1.1.18` 指定），调用 `ProjectTools.swift`，然后把镜像、补丁及各自 `.sha256`（以及存在时的 PKG）一并上传，最后把草稿发布为最新正式版本。补丁生成失败或体积不划算时会打印原因并只上传完整产物，不影响发布。
+发布脚本校验镜像并上传 DMG 及其 `.sha256`，附件上传完成后才公开草稿。历史版本保留已有的非 PKG 附件；新版本不再上传增量补丁。
 
 不要手工删除 `dist/` 里的历史产物：它们同时充当后续版本的补丁基线。若某个版本改动面过大（例如后端整体从 Node 换成 Rust），该版本只会发布完整产物，下一个版本才会重新出现小补丁。
 

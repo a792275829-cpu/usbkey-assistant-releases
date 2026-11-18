@@ -95,9 +95,8 @@ fi
 # later in-place updates work without an authorization prompt.
 DMG_PATH=$(/bin/sh "$SCRIPT_DIR/build_dmg.sh" "$APP_BUNDLE" | /usr/bin/sed -n 's/^DMG=//p')
 
-# The PKG is still built for clients that only know the package asset. Set
-# BUILD_PKG=0 once every installation has moved to a DMG build.
-if [ "${BUILD_PKG:-1}" = 0 ]; then
+# Build only the DMG by default. A local PKG remains available on request.
+if [ "${BUILD_PKG:-0}" = 0 ]; then
   echo "Application: $APP_BUNDLE"
   echo "Installer:   $DMG_PATH"
   echo "Checksum:    $DMG_PATH.sha256"

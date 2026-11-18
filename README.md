@@ -25,7 +25,7 @@ SKIP_PACKAGE=1 make app
 make package
 ```
 
-应用产物在 `build/release/`，对外发布的安装镜像是 `dist/<名称>-<版本>-apple-silicon.dmg`（拖拽安装），同一目录还会生成用于旧客户端升级的 `.pkg`；`BUILD_PKG=0 make package` 只产出镜像。构建会检查 Apple 芯片架构、系统动态库依赖、第三方许可证，以及包内不存在 Python/Node/JavaScript 运行时。构建不会安装应用、改变系统证书信任或发布 GitHub Release。
+应用产物在 `build/release/`，对外发布的安装镜像是 `dist/<名称>-<版本>-apple-silicon.dmg`（拖拽安装），默认只生成镜像；如需本地调试旧安装器，可使用 `BUILD_PKG=1 make package` 额外生成 `.pkg`，不会上传发布。构建会检查 Apple 芯片架构、系统动态库依赖、第三方许可证，以及包内不存在 Python/Node/JavaScript 运行时。构建不会安装应用、改变系统证书信任或发布 GitHub Release。
 
 构建所需的数据文件只有 `vendor/netca/netca-trust.sqlite`（60 KB，随仓库提交）。逆向分析与取证产物放在本地 `work/`，不纳入版本库，构建也不再依赖它，详见 [work/README.md](work/README.md)。
 
